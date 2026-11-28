@@ -35,6 +35,10 @@ for whatsNewFile in */whatsNew/*_whatsnew.html; do
 		--expression "s|news/${PREVIOUS_RELEASE_VERSION}/|news/${NEXT_RELEASE_VERSION}/|g"
 done
 
+# Update link to API deprecations
+sed --in-place 'org.eclipse.platform.doc.isv/porting/removals.html' \
+	--expression "s|/20[0-9]\{2\}-[0-9]\{2\}/|/${NEXT_SIMREL_NAME}/|g" \
+
 # Clear content of all forceQualifierUpdate files in this directory
 for file in */forceQualifierUpdate.txt; do
 	> "$file"
