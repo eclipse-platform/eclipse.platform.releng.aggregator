@@ -1,4 +1,4 @@
-FROM opensuse/leap:16.1@sha256:694ba6edced2678a4bee2842cd2fbf509381331b09772978582901086085f184
+FROM opensuse/leap:16.1@sha256:2a2850caec07236eccfe98846f5ed18a67739545620bc5364af1999b4b970665
 
 ### user name recognition at runtime w/ an arbitrary uid - for OpenShift deployments
 COPY scripts/uid_entrypoint /usr/local/bin/uid_entrypoint
