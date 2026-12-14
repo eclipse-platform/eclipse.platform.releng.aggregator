@@ -37,7 +37,7 @@ To update your local clone and all it's submodules to the latest state run:
 ```
 git checkout master
 git pull --recurse-submodules
-git submodule update
+git submodule update --init
 ```
 Furthermore it's recommended to make sure your work-tree is clean before a build, which can be ensured by executing
 ```
