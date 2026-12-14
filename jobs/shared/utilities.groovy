@@ -166,6 +166,20 @@ def forEachGitSubmodule(Closure task) {
 	}
 }
 
+/** Returns the main development branch of each submodule, as configured in the .gitmodules file, keyed by the submodule's path. */
+def Map<String, String> gitSubmoduleBranches() {
+	def submoduleBranches = sh(script: '''git submodule --quiet foreach 'branch=$(git config --file "${toplevel}/.gitmodules" "submodule.${name}.branch") && echo "${sm_path} ${branch}"' ''', returnStdout: true)
+	return parseSubmoduleBranches(submoduleBranches)
+}
+
+@NonCPS
+def Map<String, String> parseSubmoduleBranches(String list) {
+	return list.trim().readLines().collectEntries{ line ->
+		def pathAndBranch = line.trim().split('\\s+')
+		return [pathAndBranch[0], pathAndBranch[1]]
+	}
+}
+
 def listChangedGitRepositoryURLs(String fromTag, String toTag) {
 	// Diff the relative path's of each sub-module from within the aggregator (not from within each submodule)
 	// to avoid the need to clone each submodule in full depth (just to test if something changed, not necessarily what changed)
