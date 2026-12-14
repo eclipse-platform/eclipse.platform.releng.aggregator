@@ -95,12 +95,17 @@ pipeline {
 					git config --global user.email 'releng-bot@eclipse.org'
 					git config --global user.name 'Eclipse Releng Bot'
 					
-					# Create maintenance branch (at RC) and checkout master (to allow switching branches)
+					# Create maintenance branch (at RC) and checkout the development branch (to allow switching branches)
 					function createBranches() {
-						git checkout -B master HEAD
+						# The aggregator develops on master, a submodule on its branch in .gitmodules (toplevel and name are set by git submodule foreach)
+						local branch=master
+						if [ -n "${toplevel}" ]; then
+							branch=$(git config --file "${toplevel}/.gitmodules" "submodule.${name}.branch") || return
+						fi
+						git checkout -B "${branch}" HEAD
 						git fetch origin tag "${PREVIOUS_RELEASE_CANDIDATE_GIT_TAG}"
 						git branch ${MAINTENANCE_BRANCH} ${PREVIOUS_RELEASE_CANDIDATE_GIT_TAG}
-						git reflog show master
+						git reflog show "${branch}"
 						git reflog show ${MAINTENANCE_BRANCH}
 					}
 					createBranches
@@ -247,7 +252,7 @@ pipeline {
 					}
 				}
 				replaceAllInFile('.gitmodules', [
-					'branch\\s*=\\s*master' : "branch = ${MAINTENANCE_BRANCH}",
+					'branch\\s*=\\s*\\S+' : "branch = ${MAINTENANCE_BRANCH}",
 				])
 				
 				gitCommitAllExcludingSubmodules("Move ${PREVIOUS_RELEASE_VERSION}-I builds to ${MAINTENANCE_BRANCH} branch")
@@ -260,7 +265,11 @@ pipeline {
 			steps {
 				sh '''
 					function printLatestGitHistory() {
-						git log origin/master..master --patch-with-stat --summary
+						local branch=master
+						if [ -n "${toplevel}" ]; then
+							branch=$(git config --file "${toplevel}/.gitmodules" "submodule.${name}.branch")
+						fi
+						git log "origin/${branch}..${branch}" --patch-with-stat --summary
 					}
 					printLatestGitHistory
 					export -f printLatestGitHistory
@@ -340,8 +349,10 @@ pipeline {
 		stage('Push preparation branches') {
 			steps {
 				script {
-					utilities.runHereAndForEachGitSubmodule{
-						utilities.gitPushBranch('master', "prepare-R${NEXT_RELEASE_VERSION}")
+					def submoduleBranches = utilities.gitSubmoduleBranches()
+					utilities.runHereAndForEachGitSubmodule{ submodulePath ->
+						def developmentBranch = submodulePath ? submoduleBranches[submodulePath] : 'master'
+						utilities.gitPushBranch(developmentBranch, "prepare-R${NEXT_RELEASE_VERSION}")
 						utilities.gitPushBranch("${MAINTENANCE_BRANCH}", "${MAINTENANCE_BRANCH}")
 					}
 					// Push preparation of the maintenance to a separate branch (not directly to the maintenance branch),
@@ -377,8 +388,10 @@ pipeline {
 						- [ ] As soon as the new I-build is stable, [`Send the Announcement`](https://ci.eclipse.org/releng/job/releng/job/send-announcement) that the master is open again.
 						""".stripIndent(), prBranch)
 					
+					def submoduleBranches = utilities.gitSubmoduleBranches()
 					utilities.forEachGitSubmodule{ submodulePath ->
-						def diff = sh(script:"git diff master origin/master --shortstat", returnStdout: true).trim()
+						def developmentBranch = submoduleBranches[submodulePath]
+						def diff = sh(script:"git diff ${developmentBranch} origin/${developmentBranch} --shortstat", returnStdout: true).trim()
 						if (diff.isEmpty()) {
 							echo "Skipping submodule without changes: ${submodulePath}"
 							return
@@ -388,7 +401,7 @@ pipeline {
 							Prepare development of Eclipse ${NEXT_RELEASE_VERSION}.
 							This complements:
 							- ${aggregatorPreparationPR}
-							""".stripIndent(), prBranch)
+							""".stripIndent(), prBranch, developmentBranch)
 					}
 					// Create maintenance branch preparation PR
 					githubAPI.createPullRequest('eclipse-platform/eclipse.platform.releng.aggregator',
