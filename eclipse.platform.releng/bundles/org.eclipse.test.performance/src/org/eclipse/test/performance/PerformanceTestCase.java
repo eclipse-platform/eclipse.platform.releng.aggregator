@@ -22,7 +22,7 @@ import junit.framework.TestCase;
  * Here is an example:
  *
  * <pre>
- * public class MyPerformanceTestCase extends PeformanceTestCase {
+ * public class MyPerformanceTestCase extends PerformanceTestCase {
  *
  *   public void testMyOperation() {
  *     for (int i= 0; i < 10; i++) {
@@ -36,6 +36,7 @@ import junit.framework.TestCase;
  *     assertPerformance();
  *   }
  * }
+ * </pre>
  */
 public class PerformanceTestCase extends TestCase {
 

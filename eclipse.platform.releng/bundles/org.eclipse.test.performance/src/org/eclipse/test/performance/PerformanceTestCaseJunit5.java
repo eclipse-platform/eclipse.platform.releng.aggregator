@@ -10,7 +10,7 @@
  *
  * Contributors:
  *     IBM Corporation - initial API and implementation
- *     Copied and modified for Junit4 from PerformanceTestCase.java
+ *     Copied and modified for Junit5 from PerformanceTestCase.java
  *******************************************************************************/
 
 package org.eclipse.test.performance;
@@ -27,7 +27,7 @@ import org.junit.jupiter.api.TestInfo;
  * <blockquote>
  *
  * <pre>
- * public class MyPerformanceTestCase extends PerformanceTestCaseJunit% {
+ * public class MyPerformanceTestCase extends PerformanceTestCaseJunit5 {
  *
  *     &#64;Test
  *     public void testMyOperation() {
