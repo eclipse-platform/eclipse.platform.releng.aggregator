@@ -70,6 +70,7 @@ pipeline {
 					def githubAPI = load 'jobs/shared/github-api.groovy'
 					githubAPI.setDryRun(false)
 
+					def submoduleBranches = utilities.gitSubmoduleBranches()
 					utilities.runHereAndForEachGitSubmodule{ submodulePath ->
 						def boolean isUnchanged = sh(script: 'git status --short --ignore-submodules', returnStdout: true).trim().isEmpty()
 						if (isUnchanged) {
@@ -88,7 +89,7 @@ pipeline {
 						def repoName = githubAPI.getCurrentRepositoriesGithubName()
 						def prURL = githubAPI.createPullRequest(repoName, msg, """\
 							Enforce qualifier update for project(s) with comparator error in build `${buildId}`.
-							""".stripIndent(), branch)
+							""".stripIndent(), branch, submodulePath ? submoduleBranches[submodulePath] : 'master')
 						echo "Created ${prURL}"
 					}
 				}
