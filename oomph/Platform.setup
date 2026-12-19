@@ -604,6 +604,7 @@
           <excludedPath>equinox</excludedPath>
           <excludedPath>equinox.binaries</excludedPath>
           <excludedPath>equinox.p2</excludedPath>
+          <excludedPath>ui-best-practices</excludedPath>
         </sourceLocator>
       </targlet>
       <composedTarget>eclipse-sdk-prereqs</composedTarget>
@@ -697,6 +698,73 @@
   </project>
   <project href="https://raw.githubusercontent.com/eclipse-platform/eclipse.platform.swt/master/bundles/org.eclipse.swt.tools/Oomph/platformSwt.setup#/"/>
   <project href="https://raw.githubusercontent.com/eclipse-platform/eclipse.platform.ui/master/releng/org.eclipse.ui.releng/platformUi.setup#/"/>
+  <project name="ui.best.practices"
+      label="UI Best Practices and Icon Packs">
+    <setupTask
+        xsi:type="git:GitCloneTask"
+        id="github.clone.platform.ui.best.practices"
+        remoteURI="eclipse-platform/ui-best-practices"
+        checkoutBranch="main">
+      <annotation
+          source="http://www.eclipse.org/oomph/setup/InducedChoices">
+        <detail
+            key="inherit">
+          <value>github.remoteURIs</value>
+        </detail>
+        <detail
+            key="label">
+          <value>Platform UI Best Practices GitHub Repository</value>
+        </detail>
+        <detail
+            key="target">
+          <value>remoteURI</value>
+        </detail>
+      </annotation>
+      <configSections
+          name="branch">
+        <properties
+            key="autoSetupRebase"
+            value="always"/>
+      </configSections>
+      <description>Platform UI Best Practices and Icon Packs</description>
+    </setupTask>
+    <setupTask
+        xsi:type="setup.targlets:TargletTask">
+      <targlet
+          name="Platform UI Best Practices"
+          activeRepositoryList="${eclipse.target.platform}">
+        <requirement
+            name="*"/>
+        <sourceLocator
+            rootFolder="${github.clone.platform.ui.best.practices.location}"
+            locateNestedProjects="true"/>
+      </targlet>
+    </setupTask>
+    <setupTask
+        xsi:type="setup.p2:P2Task"
+        label="m2e">
+      <requirement
+          name="org.eclipse.m2e.feature.feature.group"/>
+      <requirement
+          name="org.eclipse.m2e.pde.feature.feature.group"/>
+      <repository
+          url="https://download.eclipse.org/technology/m2e/snapshots/latest"/>
+    </setupTask>
+    <setupTask
+        xsi:type="setup.workingsets:WorkingSetTask"
+        id="platform.ui.best.practices.workingsets">
+      <workingSet
+          name="Platform UI Best Practices">
+        <predicate
+            xsi:type="predicates:RepositoryPredicate"
+            project="ui-best-practices"/>
+      </workingSet>
+    </setupTask>
+    <stream
+        name="main"
+        label="Main"/>
+    <description>The Platform UI best practices and the icon packs built from its icons. If a pack lacks its icons, run Maven > Update Project on it.</description>
+  </project>
   <project name="website"
       label="Website">
     <setupTask
