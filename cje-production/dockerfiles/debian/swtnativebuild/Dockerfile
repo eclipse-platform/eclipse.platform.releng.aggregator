@@ -13,6 +13,7 @@ RUN apt-get update -qq && apt-get install -qq -y \
       build-essential \
       procps \
       git \
+      curl \
       libgtk-3-dev \
       libgtk-4-dev \
       freeglut3-dev \
