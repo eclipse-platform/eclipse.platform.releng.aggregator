@@ -42,6 +42,7 @@ pipeline {
 			steps {
 				sh 'mvn clean deploy -f eclipse-platform-parent/pom.xml'
 				sh 'mvn clean deploy -f eclipse.platform.releng.prereqs.sdk/pom.xml'
+				sh 'mvn clean deploy -f eclipse.platform.releng/maven-plugins/cleanup-maven-plugin'
 			}
 		}
 		stage('Deploy RelEng scripts') {
